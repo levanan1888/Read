@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Tag;
 use App\Models\Comment;
 use App\Models\Contact;
+use App\Models\User;
 use App\Models\Setting;
 use App\Models\PageView;
 use Illuminate\Http\Request;
@@ -23,6 +24,17 @@ class AdminController extends Controller
         $tagsCount = Tag::count();
         $pendingCommentsCount = Comment::where('approved', false)->count();
         $contactsCount = Contact::count();
+        $usersCount = User::count();
+        $totalViews = PageView::count();
+        $todayViews = PageView::whereDate('created_at', today())->count();
+        $weekViews = PageView::where('created_at', '>=', now()->subDays(7))->count();
+        $monthViews = PageView::where('created_at', '>=', now()->subDays(30))->count();
+        $uniqueIps = PageView::distinct('ip_address')->count('ip_address');
+        $topPages = PageView::select('path', DB::raw('COUNT(*) as total'))
+            ->groupBy('path')
+            ->orderByDesc('total')
+            ->take(5)
+            ->get();
 
         $latestContacts = Contact::latest()->take(5)->get();
         $latestComments = Comment::with('post')->latest()->take(5)->get();
@@ -30,7 +42,8 @@ class AdminController extends Controller
         return view('admin.dashboard', compact(
             'postsCount', 'categoriesCount', 'tagsCount', 
             'pendingCommentsCount', 'contactsCount', 
-            'latestContacts', 'latestComments'
+            'latestContacts', 'latestComments',
+            'usersCount', 'totalViews', 'todayViews', 'weekViews', 'monthViews', 'uniqueIps', 'topPages'
         ));
     }
 
@@ -263,6 +276,9 @@ class AdminController extends Controller
             'author_name' => Setting::get('author_name', 'Hana Chan'),
             'mascot_image' => Setting::get('mascot_image', ''),
             'linkedin_url' => Setting::get('linkedin_url', ''),
+            'ga4_measurement_id' => Setting::get('ga4_measurement_id', ''),
+            'gtm_id' => Setting::get('gtm_id', ''),
+            'meta_verification' => Setting::get('meta_verification', ''),
             'footer_credit' => Setting::get('footer_credit', ''),
             'home_sticky_note' => Setting::get('home_sticky_note', ''),
             'home_featured_title' => Setting::get('home_featured_title', ''),
@@ -278,7 +294,7 @@ class AdminController extends Controller
     {
         $keys = [
             'site_name', 'site_title', 'site_description', 'author_name',
-            'mascot_image', 'linkedin_url', 'footer_credit', 'home_sticky_note',
+            'mascot_image', 'linkedin_url', 'ga4_measurement_id', 'gtm_id', 'meta_verification', 'footer_credit', 'home_sticky_note',
             'home_featured_title', 'home_featured_subtitle', 'enable_comments',
             'diary_rings_count'
         ];
@@ -380,3 +396,4 @@ class AdminController extends Controller
         ));
     }
 }
+

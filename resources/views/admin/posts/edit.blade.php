@@ -8,7 +8,7 @@
 @endsection
 
 @section('admin_content')
-<div style="max-width:900px;">
+<div style="max-width:none;width:100%;">
     <div class="page-header" style="margin-bottom:20px;">
         <h1 class="page-title">Chỉnh sửa bài viết</h1>
         <p class="page-desc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:600px;">{{ $post->title }}</p>
@@ -19,13 +19,12 @@
 
         @if($errors->any())
         <div class="alert alert-danger" style="margin-bottom:16px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <div>@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>
         </div>
         @endif
 
-        <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;">
-            <!-- Main -->
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;">
             <div style="display:flex;flex-direction:column;gap:16px;">
                 <div class="card">
                     <div class="card-header"><span class="card-title">Nội dung bài viết</span></div>
@@ -40,13 +39,12 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">Nội dung <span style="color:var(--danger);">*</span></label>
-                            <textarea name="content" class="form-control" rows="18" required>{{ old('content', $post->content) }}</textarea>
+                            <textarea name="content" id="post-content" class="form-control" rows="20" required>{{ old('content', $post->content) }}</textarea>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Sidebar -->
             <div style="display:flex;flex-direction:column;gap:16px;">
                 <div class="card">
                     <div class="card-header"><span class="card-title">Xuất bản</span></div>
@@ -149,7 +147,44 @@
     </form>
 </div>
 
+<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.ClassicEditor && document.querySelector('#post-content')) {
+        ClassicEditor.create(document.querySelector('#post-content'), {
+            toolbar: [
+                'heading', '|',
+                'bold', 'italic', 'link', 'blockQuote', 'insertTable', '|',
+                'bulletedList', 'numberedList', 'outdent', 'indent', '|',
+                'undo', 'redo'
+            ]
+        }).then(function (editor) {
+            const editable = editor.ui.view.editable.element;
+            const container = editable.closest('.ck-editor');
+            if (container) {
+                container.style.width = '100%';
+                container.style.maxWidth = 'none';
+            }
+            const toolbar = document.querySelector('.ck-toolbar');
+            if (toolbar) {
+                toolbar.style.width = '100%';
+                toolbar.style.maxWidth = 'none';
+            }
+            if (editable.parentElement) {
+                editable.parentElement.style.width = '100%';
+                editable.parentElement.style.maxWidth = 'none';
+            }
+            editable.style.minHeight = '520px';
+            editable.style.maxHeight = '75vh';
+            editable.style.width = '100%';
+            editable.style.maxWidth = 'none';
+            editable.style.overflowY = 'auto';
+        }).catch(function (error) {
+            console.error(error);
+        });
+    }
+});
+
 document.getElementById('image-url-input').addEventListener('input', function() {
     const url = this.value.trim();
     const preview = document.getElementById('img-preview');

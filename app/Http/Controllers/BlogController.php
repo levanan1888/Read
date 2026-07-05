@@ -29,20 +29,27 @@ class BlogController extends Controller
             abort(404);
         }
 
+        $post->content = html_entity_decode((string) $post->content, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
         $related = BlogService::getRelatedPosts($post, 3);
         $comments = BlogService::getCommentsForPost($post->id);
         $quote = BlogService::getRandomQuote();
         $tags = BlogService::getTags();
 
         // Calculate simple headings for table of contents
-        preg_match_all('/<h3>(.*?)<\/h3>/', $post->content, $matches);
+        preg_match_all('/<h3[^>]*>(.*?)<\/h3>/i', $post->content, $matches);
         $headings = $matches[1] ?? [];
 
         // Modify content to inject IDs to h3 tags for TOC anchors
         $content = $post->content;
         foreach ($headings as $index => $heading) {
             $id = 'heading-' . ($index + 1);
-            $content = str_replace("<h3>{$heading}</h3>", "<h3 id=\"{$id}\">{$heading}</h3>", $content);
+            $content = preg_replace(
+                '/<h3([^>]*)>' . preg_quote($heading, '/') . '<\/h3>/i',
+                '<h3$1 id="' . $id . '">' . $heading . '</h3>',
+                $content,
+                1
+            );
         }
         $post->content = $content;
 
@@ -154,7 +161,7 @@ class BlogController extends Controller
             'content' => 'required|string|min:3',
         ]);
 
-        $avatars = ['🌸', '🧸', '🦊', '🐰', '🐱', '🐶', '🍵', '🍡'];
+        $avatars = ['??', '??', '??', '??', '??', '??', '??', '??'];
         $randomAvatar = $avatars[array_rand($avatars)];
 
         Comment::create([
@@ -163,10 +170,17 @@ class BlogController extends Controller
             'email' => $request->input('email'),
             'content' => $request->input('content'),
             'avatar' => $randomAvatar,
-            'approved' => false, // Requires admin approval
+            'approved' => false,
         ]);
 
-        return redirect()->route('blog.post', $slug)->with('comment_success', 'Cảm ơn bạn! Bình luận dễ thương của bạn đã được gửi và đang chờ duyệt để hiển thị nha 🌸!');
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'C?m on b?n! B�nh lu?n d� du?c g?i v� dang ch? duy?t.',
+            ]);
+        }
+
+        return redirect()->route('blog.post', $slug)->with('comment_success', 'C?m on b?n! B�nh lu?n d? thuong c?a b?n d� du?c g?i v� dang ch? duy?t d? hi?n th? nha ??!');
     }
 
     public function sitemap()
@@ -204,3 +218,4 @@ class BlogController extends Controller
         ]);
     }
 }
+

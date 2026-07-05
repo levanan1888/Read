@@ -202,14 +202,16 @@
                         </div>
                         @endif
 
-                        <form action="{{ route('blog.comment.submit', $post->slug) }}" method="POST" class="space-y-3.5">
+                        <div id="comment-success" class="hidden p-4 rounded-lg bg-sakura-50 border border-sakura-100 text-xs text-sakura-700"></div>
+                        <form id="comment-form" action="{{ route('blog.comment.submit', $post->slug) }}" method="POST" class="space-y-3.5">
                             @csrf
+                            <div id="comment-error" class="hidden p-4 rounded-lg bg-rose-50 border border-rose-100 text-xs text-rose-700"></div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <input type="text" name="name" placeholder="Tên của bạn..." required class="text-xs px-3.5 py-2.5 rounded-lg border border-peach-200 dark:border-muted-800 bg-white dark:bg-muted-950 focus:outline-none focus:ring-2 focus:ring-peach-300 transition-all">
                                 <input type="email" name="email" placeholder="Email (không công khai)..." required class="text-xs px-3.5 py-2.5 rounded-lg border border-peach-200 dark:border-muted-800 bg-white dark:bg-muted-950 focus:outline-none focus:ring-2 focus:ring-peach-300 transition-all">
                             </div>
                             <textarea name="content" rows="4" placeholder="Nội dung bình luận dễ thương của bạn ở đây nha..." required class="w-full text-xs p-3.5 rounded-lg border border-peach-200 dark:border-muted-800 bg-white dark:bg-muted-950 focus:outline-none focus:ring-2 focus:ring-peach-300 transition-all"></textarea>
-                            <button type="submit" class="cozy-btn font-display font-bold text-xs px-6 py-2.5">
+                            <button type="submit" id="comment-submit" class="cozy-btn font-display font-bold text-xs px-6 py-2.5">
                                 <span>Gửi Bình Luận</span>
                             </button>
                         </form>
@@ -304,5 +306,52 @@
         const progress = (window.scrollY / totalHeight) * 100;
         bar.style.width = `${progress}%`;
     });
+
+    const commentForm = document.getElementById('comment-form');
+    if (commentForm) {
+        commentForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const submitButton = document.getElementById('comment-submit');
+            const successBox = document.getElementById('comment-success');
+            const errorBox = document.getElementById('comment-error');
+
+            successBox.classList.add('hidden');
+            errorBox.classList.add('hidden');
+            submitButton.disabled = true;
+            submitButton.style.opacity = '0.7';
+
+            try {
+                const response = await fetch(commentForm.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': commentForm.querySelector('input[name="_token"]').value,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                    },
+                    body: new FormData(commentForm),
+                });
+
+                const payload = await response.json();
+
+                if (!response.ok) {
+                    const errors = payload.errors ? Object.values(payload.errors).flat() : [];
+                    errorBox.textContent = errors.length ? errors.join(' ') : (payload.message || 'Gửi bình luận thất bại.');
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+
+                commentForm.reset();
+                successBox.textContent = payload.message || 'Bình luận đã được gửi và đang chờ duyệt.';
+                successBox.classList.remove('hidden');
+            } catch (error) {
+                errorBox.textContent = 'Có lỗi khi gửi bình luận. Vui lòng thử lại.';
+                errorBox.classList.remove('hidden');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.style.opacity = '1';
+            }
+        });
+    }
 </script>
 @endsection

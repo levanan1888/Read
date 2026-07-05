@@ -22,7 +22,7 @@
             </div>
             @endif
 
-            <form action="{{ route('admin.crawler.fetch') }}" method="POST">
+            <form id="crawler-form" action="{{ route('admin.crawler.fetch') }}" method="POST">
                 @csrf
                 <div style="display:flex;flex-direction:column;gap:16px;">
                     <div class="form-group">
@@ -96,22 +96,138 @@
             @endforeach
         </div>
     </div>
+
+    <div id="ajax-preview" class="card" style="margin-top:20px;display:none;">
+        <div class="card-header">
+            <span class="card-title">Xem trước nhanh</span>
+            <span id="ajax-status" style="font-size:12px;color:var(--text-muted);">Đang xử lý...</span>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div id="ajax-error" style="display:none;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:10px 12px;color:#FCA5A5;font-size:12px;"></div>
+            <div id="ajax-meta" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;"></div>
+            <div id="ajax-title" style="font-size:18px;font-weight:700;"></div>
+            <div id="ajax-summary" style="font-size:13px;color:var(--text-muted);line-height:1.6;"></div>
+            <div id="ajax-source-url" style="font-size:12px;color:var(--text-muted);display:none;"></div>
+            <img id="ajax-image" src="" alt="" style="display:none;width:100%;max-height:280px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+            <div id="ajax-content" style="font-size:13px;line-height:1.8;max-height:420px;overflow:auto;"></div>
+            <form id="ajax-import-form" action="{{ route('admin.crawler.import') }}" method="POST" style="display:none;">
+                @csrf
+                <input type="hidden" name="source_url" id="import-source-url">
+                <input type="hidden" name="content" id="import-content">
+                <input type="hidden" name="title" id="import-title">
+                <input type="hidden" name="summary" id="import-summary">
+                <input type="hidden" name="image" id="import-image">
+                <input type="hidden" name="read_time" id="import-read-time">
+                <input type="hidden" name="date" value="{{ date('Y-m-d') }}">
+                <input type="hidden" name="author" value="{{ Auth::user()->name ?? '' }}">
+                <input type="hidden" name="category_id" id="import-category-id">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    @foreach($categories as $cat)
+                        <button type="button" class="btn btn-sm btn-blue category-pick" data-category-id="{{ $cat->id }}">{{ $cat->name }}</button>
+                    @endforeach
+                </div>
+                <div class="form-group" style="margin-top:12px;">
+                    <label class="form-label">Tags</label>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        @foreach($tags as $tag)
+                            <label style="display:flex;align-items:center;gap:4px;">
+                                <input type="checkbox" name="tags[]" value="{{ $tag->id }}">
+                                <span style="font-size:11px;">#{{ $tag->name }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%;justify-content:center;margin-top:12px;">Nhập bài vào blog</button>
+            </form>
+        </div>
+    </div>
 </div>
 
 <script>
-document.querySelector('form').addEventListener('submit', function() {
-    const btn = document.getElementById('fetch-btn');
-    const text = document.getElementById('fetch-btn-text');
-    btn.disabled = true;
-    btn.style.opacity = '0.7';
-    text.textContent = 'Đang tải trang...';
-});
-
 document.querySelectorAll('[data-crawl-url]').forEach(function(button) {
     button.addEventListener('click', function() {
         const input = document.getElementById('crawl-url');
         input.value = this.getAttribute('data-crawl-url');
         input.focus();
+    });
+});
+
+document.getElementById('crawler-form').addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const btn = document.getElementById('fetch-btn');
+    const text = document.getElementById('fetch-btn-text');
+    const preview = document.getElementById('ajax-preview');
+    const errorBox = document.getElementById('ajax-error');
+    const statusText = document.getElementById('ajax-status');
+
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    text.textContent = 'Đang crawl...';
+    preview.style.display = 'block';
+    preview.querySelectorAll('.ajax-moderation-reason').forEach(function(node) { node.remove(); });
+    errorBox.style.display = 'none';
+    statusText.textContent = 'Đang lấy dữ liệu và dịch...';
+
+    const response = await fetch(form.action, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value,
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        },
+        body: new URLSearchParams(new FormData(form)).toString(),
+    });
+
+    const payload = await response.json();
+    if (!response.ok || !payload.success) {
+        errorBox.textContent = payload.message || 'Có lỗi xảy ra khi crawl.';
+        errorBox.style.display = 'block';
+        statusText.textContent = 'Thất bại';
+    } else {
+        const data = payload.data;
+        document.getElementById('ajax-title').textContent = data.title || '';
+        document.getElementById('ajax-summary').textContent = data.summary || '';
+        document.getElementById('ajax-content').innerHTML = data.content || '';
+        document.getElementById('ajax-meta').style.display = 'flex';
+        document.getElementById('ajax-meta').innerHTML = `
+            <span class="badge badge-gray">${data.word_count ?? 0} từ</span>
+            <span class="badge badge-gray">${data.read_time || ''}</span>
+        `;
+        document.getElementById('ajax-source-url').textContent = data.url || '';
+        document.getElementById('ajax-source-url').style.display = data.url ? 'block' : 'none';
+        document.getElementById('import-source-url').value = data.url || '';
+        document.getElementById('import-title').value = data.title || '';
+        document.getElementById('import-summary').value = data.summary || '';
+        document.getElementById('import-content').value = data.content || '';
+        document.getElementById('import-image').value = data.image || '';
+        document.getElementById('import-read-time').value = data.read_time || '';
+        document.getElementById('ajax-import-form').style.display = 'block';
+        if (data.image) {
+            const img = document.getElementById('ajax-image');
+            img.src = data.image;
+            img.style.display = 'block';
+        }
+        statusText.textContent = 'Sẵn sàng nhập bài';
+        if (data.moderation_reason) {
+            const reason = document.createElement('div');
+            reason.className = 'ajax-moderation-reason';
+            reason.style.cssText = 'font-size:12px;color:#4ADE80;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:8px;padding:8px 10px;';
+            reason.textContent = 'OpenAI: ' + data.moderation_reason;
+            preview.appendChild(reason);
+        }
+    }
+
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    text.textContent = 'Tải và phân tích bài viết';
+});
+
+document.querySelectorAll('.category-pick').forEach(function(button) {
+    button.addEventListener('click', function() {
+        document.getElementById('import-category-id').value = this.getAttribute('data-category-id');
     });
 });
 </script>

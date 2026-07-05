@@ -38,6 +38,20 @@
                     <div class="form-group">
                         <label class="form-label">Tên tác giả mặc định</label>
                         <input type="text" name="author_name" class="form-control" value="{{ $settings['author_name'] }}" placeholder="Tên của bạn">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                        <div class="form-group">
+                            <label class="form-label">GA4 Measurement ID</label>
+                            <input type="text" name="ga4_measurement_id" class="form-control" value="{{ $settings['ga4_measurement_id'] }}" placeholder="G-XXXXXXXXXX">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Google Tag Manager ID</label>
+                            <input type="text" name="gtm_id" class="form-control" value="{{ $settings['gtm_id'] }}" placeholder="GTM-XXXXXXX">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Meta verification</label>
+                        <input type="text" name="meta_verification" class="form-control" value="{{ $settings['meta_verification'] }}" placeholder="Google/Bing verification code">
+                    </div>
                     </div>
                 </div>
             </div>

@@ -8,7 +8,7 @@
 @endsection
 
 @section('admin_content')
-<div style="max-width:900px;">
+<div style="max-width:none;width:100%;">
     <div class="page-header" style="margin-bottom:20px;">
         <h1 class="page-title">Đăng bài viết mới</h1>
         <p class="page-desc">Điền đầy đủ thông tin để xuất bản bài viết lên website</p>
@@ -28,7 +28,7 @@
         </div>
         @endif
 
-        <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;">
             <!-- Main column -->
             <div style="display:flex;flex-direction:column;gap:16px;">
                 <div class="card">
@@ -44,7 +44,7 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">Nội dung <span style="color:var(--danger);">*</span></label>
-                            <textarea name="content" id="post-content" class="form-control" placeholder="Viết nội dung bài viết tại đây... (hỗ trợ HTML)" rows="16" required>{{ old('content') }}</textarea>
+                            <textarea name="content" id="post-content" class="form-control" placeholder="Viết nội dung bài viết tại đây... (hỗ trợ HTML)" rows="20" required>{{ old('content') }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -130,7 +130,49 @@
     </form>
 </div>
 
+<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.ClassicEditor && document.querySelector('#post-content')) {
+        ClassicEditor.create(document.querySelector('#post-content'), {
+            toolbar: [
+                'heading', '|',
+                'bold', 'italic', 'link', 'blockQuote', 'insertTable', '|',
+                'bulletedList', 'numberedList', 'outdent', 'indent', '|',
+                'undo', 'redo'
+            ]
+        }).then(function (editor) {
+            const editable = editor.ui.view.editable.element;
+            const root = editor.sourceElement && editor.sourceElement.parentElement;
+            if (root) {
+                root.style.width = '100%';
+                root.style.maxWidth = 'none';
+            }
+            const container = editable.closest('.ck-editor');
+            if (container) {
+                container.style.width = '100%';
+                container.style.maxWidth = 'none';
+            }
+            const toolbar = document.querySelector('.ck-toolbar');
+            if (toolbar) {
+                toolbar.style.width = '100%';
+                toolbar.style.maxWidth = 'none';
+            }
+            if (editable.parentElement) {
+                editable.parentElement.style.width = '100%';
+                editable.parentElement.style.maxWidth = 'none';
+            }
+            editable.style.minHeight = '520px';
+            editable.style.maxHeight = '75vh';
+            editable.style.width = '100%';
+            editable.style.maxWidth = 'none';
+            editable.style.overflowY = 'auto';
+        }).catch(function (error) {
+            console.error(error);
+        });
+    }
+});
+
 // Image URL preview
 document.getElementById('image-url-input').addEventListener('input', function() {
     const url = this.value.trim();
@@ -146,3 +188,4 @@ document.getElementById('image-url-input').addEventListener('input', function() 
 });
 </script>
 @endsection
+

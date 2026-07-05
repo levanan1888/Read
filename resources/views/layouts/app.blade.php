@@ -12,6 +12,25 @@
     <meta name="author" content="{{ \App\Models\Setting::get('author_name', 'Hana Chan') }}">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ request()->url() }}">
+    @if($ga4 = \App\Models\Setting::get('ga4_measurement_id'))
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4 }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ $ga4 }}');
+    </script>
+    @endif
+    @if($gtm = \App\Models\Setting::get('gtm_id'))
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id={{ $gtm }}"></script>
+    @endif
+    @if($verification = \App\Models\Setting::get('meta_verification'))
+    <meta name="google-site-verification" content="{{ $verification }}">
+    @endif
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="@yield('og_type', 'website')">

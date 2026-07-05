@@ -46,9 +46,9 @@ class SourceDiscoveryService
                 ['name' => 'GenK', 'feed_url' => 'https://genk.vn/rss/home.rss'],
             ],
             'anime' => [
-                ['name' => 'Anime News Network', 'feed_url' => 'https://www.animenewsnetwork.com/all/rss.xml?ann-edition=vn'],
                 ['name' => 'Crunchyroll News', 'feed_url' => 'https://www.crunchyroll.com/newsrss'],
                 ['name' => 'Manga.Tokyo', 'feed_url' => 'https://manga.tokyo/feed/'],
+                ['name' => 'Anime Trending', 'feed_url' => 'https://anitrendz.net/news/feed/'],
             ],
         ];
     }
