@@ -1,0 +1,633 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300..900&family=Plus+Jakarta+Sans:wght@400..800&display=swap');
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+
+  /* Cozy Anime Warm Pastel Theme */
+  --color-peach-50: #FCF8F5;
+  --color-peach-100: #FFEDD5;
+  --color-peach-200: #FED7AA;
+  --color-peach-300: #FDBA74;
+  --color-peach-400: #FB923C;
+  --color-peach-500: #F97316;
+  --color-peach-600: #EA580C;
+  --color-peach-700: #C2410C;
+  --color-peach-800: #9A3412;
+  --color-peach-900: #7C2D12;
+  --color-peach-950: #431407;
+
+  --color-cream-50: #FFFDF9;
+  --color-cream-100: #FFFBF5;
+  --color-cream-200: #FFF8EB;
+  --color-cream-300: #FFF3DB;
+  --color-cream-400: #FEEBC8;
+
+  --color-coral-100: #FEE2E2;
+  --color-coral-200: #FECACA;
+  --color-coral-300: #FCA5A5;
+  --color-coral-400: #F87171;
+  --color-coral-500: #EF4444;
+
+  --color-honey-100: #FEF9C3;
+  --color-honey-200: #FEF08A;
+  --color-honey-300: #FACC15;
+
+  --color-sakura-50: #FFF1F2;
+  --color-sakura-100: #FFE4E6;
+  --color-sakura-200: #FECDD3;
+  --color-sakura-300: #FDA4AF;
+  --color-sakura-400: #FB7185;
+  --color-sakura-500: #F43F5E;
+
+  --color-muted-50: #F7F5F4;
+  --color-muted-100: #ECE9E6;
+  --color-muted-200: #D9D2C9;
+  --color-muted-300: #C2B8AA;
+  --color-muted-400: #8E827C;
+  --color-muted-500: #8A6F61;
+  --color-muted-600: #735D52;
+  --color-muted-700: #5C4A42;
+  --color-muted-800: #453E3B;
+  --color-muted-900: #292020;
+  --color-muted-950: #1E1616;
+}
+
+/* Custom CSS Core Styles */
+body {
+  background-color: var(--color-peach-50);
+  color: var(--color-muted-800);
+  transition: background-color 0.4s ease, color 0.4s ease;
+  overflow-x: hidden;
+}
+
+body.dark {
+  background-color: var(--color-muted-950);
+  color: var(--color-muted-100);
+}
+
+/* Selection style */
+::selection {
+  background-color: var(--color-sakura-100);
+  color: var(--color-muted-900);
+}
+
+body.dark ::selection {
+  background-color: var(--color-sakura-500);
+  color: #fff;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-peach-50);
+}
+body.dark ::-webkit-scrollbar-track {
+  background: var(--color-muted-950);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-peach-200);
+  border-radius: 9999px;
+}
+body.dark ::-webkit-scrollbar-thumb {
+  background: var(--color-muted-700);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-peach-300);
+}
+
+/* Keyframe Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+@keyframes float-delayed {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(-1.5deg); }
+}
+
+@keyframes blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+@keyframes bounceSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.12; transform: scale(1); }
+  50% { opacity: 0.28; transform: scale(1.05); }
+}
+
+@keyframes sakura-fall {
+  0% {
+    transform: translate(0, -10px) rotate(0deg) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(100px, 105vh) rotate(360deg) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes sparkle {
+  0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+  50% { transform: scale(1.1) rotate(180deg); opacity: 1; }
+}
+
+/* CSS Animation Utility Classes */
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-delayed 6s ease-in-out infinite;
+}
+
+.animate-blink {
+  animation: blink 4.5s ease-in-out infinite;
+}
+
+.animate-wiggle {
+  animation: wiggle 0.4s ease-in-out infinite;
+}
+
+.animate-wiggle-hover:hover {
+  animation: wiggle 0.35s ease-in-out infinite;
+}
+
+.animate-bounce-soft {
+  animation: bounceSoft 2.5s ease-in-out infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 12s ease-in-out infinite;
+}
+
+.animate-sparkle {
+  animation: sparkle 3s ease-in-out infinite;
+}
+
+/* Premium Cozy Aesthetics - No harsh clunky borders, soft shadows instead */
+.cozy-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(253, 186, 116, 0.22);
+  box-shadow: 0 10px 30px -10px rgba(249, 115, 22, 0.05), 0 1px 3px 0 rgba(0, 0, 0, 0.01);
+  border-radius: 12px;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+}
+
+body.dark .cozy-card {
+  background-color: var(--color-muted-900);
+  border-color: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+}
+
+.cozy-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(253, 186, 116, 0.4);
+  box-shadow: 0 20px 40px -12px rgba(249, 115, 22, 0.12), 0 1px 4px 0 rgba(0, 0, 0, 0.01);
+}
+
+body.dark .cozy-card:hover {
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.45);
+}
+
+/* Premium Cozy Button style */
+.cozy-btn {
+  background-color: #4A3E3D; /* warm rich dark brown */
+  color: #ffffff;
+  border: 2px solid #3B2F2F;
+  box-shadow: 2px 2px 0px #3B2F2F;
+  border-radius: 6px;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cozy-btn:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 3.5px 3.5px 0px #3B2F2F;
+  background-color: #5A4E4D;
+}
+
+.cozy-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #3B2F2F;
+}
+
+/* Secondary/white buttons */
+.cozy-btn-outline {
+  background-color: #FFFDF9;
+  color: #4A3E3D;
+  border: 2px solid #4A3E3D;
+  box-shadow: 2px 2px 0px #4A3E3D;
+  border-radius: 6px;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+}
+
+.cozy-btn-outline:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 3.5px 3.5px 0px #4A3E3D;
+  background-color: #FFF8EB;
+}
+
+.cozy-btn-outline:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #4A3E3D;
+}
+
+/* Handwritten line underneath menu links */
+.nav-link-animated {
+  position: relative;
+}
+.nav-link-animated::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  transform: scaleX(0);
+  height: 2px;
+  bottom: -4px;
+  left: 0;
+  background-color: var(--color-peach-500);
+  border-radius: 9999px;
+  transform-origin: bottom right;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-link-animated:hover::after {
+  transform: scaleX(1);
+  transform-origin: bottom left;
+}
+
+/* Sakura Petal Drift elements */
+.sakura-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+  overflow: hidden;
+}
+
+.sakura-petal {
+  position: absolute;
+  background: linear-gradient(135deg, #ffb7c5, #ffa0b4);
+  border-radius: 50% 0 50% 50% / 50% 0 50% 50%;
+  animation: sakura-fall linear infinite;
+  will-change: transform, opacity;
+}
+
+/* Masonry photo styling */
+.masonry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-gap: 20px;
+  grid-auto-flow: dense;
+}
+
+.masonry-item:nth-child(2n) {
+  grid-row: span 2;
+}
+
+.masonry-item:nth-child(3n) {
+  grid-row: span 1.5;
+}
+
+/* Card Shimmer Sweep reflection effect */
+.cozy-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.cozy-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-25deg);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.cozy-card:hover::after {
+  animation: shimmer-swipe 1.2s ease-out;
+}
+
+@keyframes shimmer-swipe {
+  0% {
+    left: -150%;
+  }
+  100% {
+    left: 150%;
+  }
+}
+
+/* Steaming Tea Cup Animation */
+@keyframes steam-rise {
+  0% {
+    transform: translateY(0) scaleX(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-8px) scaleX(1.15) skewX(-3deg);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateY(-20px) scaleX(0.8) skewX(5deg);
+    opacity: 0;
+  }
+}
+
+.steam-path-1 {
+  animation: steam-rise 3.2s infinite ease-in-out;
+}
+
+.steam-path-2 {
+  animation: steam-rise 3.2s infinite ease-in-out 1.2s;
+}
+
+.steam-path-3 {
+  animation: steam-rise 3.2s infinite ease-in-out 2s;
+}
+
+/* Wind Chime (Furin) sway animations */
+@keyframes furin-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(4deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes strip-sway {
+  0%, 100% {
+    transform: rotate(0deg) skewX(0deg);
+  }
+  20% {
+    transform: rotate(7deg) skewX(4deg);
+  }
+  40% {
+    transform: rotate(-3deg) skewX(-2deg);
+  }
+  60% {
+    transform: rotate(5deg) skewX(3deg);
+  }
+  80% {
+    transform: rotate(-5deg) skewX(-3deg);
+  }
+}
+
+.animate-furin {
+  transform-origin: top center;
+  animation: furin-sway 6s infinite ease-in-out;
+}
+
+.animate-furin-strip {
+  transform-origin: top center;
+  animation: strip-sway 7s infinite ease-in-out;
+}
+
+/* Washi Tape torn masking tape */
+.washi-tape {
+  position: absolute;
+  width: 65px;
+  height: 18px;
+  background-color: rgba(254, 205, 211, 0.65); /* sakura pink washi */
+  backdrop-filter: blur(0.5px);
+  border-left: 2px dashed rgba(244, 63, 94, 0.2);
+  border-right: 2px dashed rgba(244, 63, 94, 0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transform: rotate(-10deg);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.washi-tape-peach {
+  background-color: rgba(254, 215, 170, 0.6); /* peach washi */
+  border-left-color: rgba(249, 115, 22, 0.2);
+  border-right-color: rgba(249, 115, 22, 0.2);
+  transform: rotate(8deg);
+}
+
+/* Polaroid Photo Frame */
+.polaroid-frame {
+  background-color: #ffffff;
+  padding: 8px 8px 24px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.12);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+}
+
+.polaroid-frame:hover {
+  transform: scale(1.02) rotate(0deg) !important;
+  box-shadow: 0 12px 28px -6px rgba(249, 115, 22, 0.14);
+  z-index: 20;
+}
+
+/* Shinkai style Water Ripple Click effect */
+.water-ripple {
+  position: fixed;
+  border-radius: 50%;
+  border: 1.5px solid rgba(251, 113, 133, 0.45);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 99999;
+  animation: ripple-wave 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes ripple-wave {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 0.8;
+    border-width: 2px;
+  }
+  100% {
+    width: 130px;
+    height: 130px;
+    opacity: 0;
+    border-width: 0.5px;
+  }
+}
+
+/* Camera Viewfinder focus effect on hover */
+.viewfinder-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.viewfinder-bracket {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: rgba(255, 255, 255, 0.85);
+  border-style: solid;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.bracket-tl { top: 12px; left: 12px; border-width: 1.5px 0 0 1.5px; transform: translate(-3px, -3px); }
+.bracket-tr { top: 12px; right: 12px; border-width: 1.5px 1.5px 0 0; transform: translate(3px, -3px); }
+.bracket-bl { bottom: 12px; left: 12px; border-width: 0 0 1.5px 1.5px; transform: translate(-3px, 3px); }
+.bracket-br { bottom: 12px; right: 12px; border-width: 0 1.5px 1.5px 0; transform: translate(3px, 3px); }
+
+.viewfinder-container:hover .viewfinder-bracket {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+.viewfinder-container:hover img {
+  filter: saturate(1.08) contrast(1.02);
+  transition: filter 0.3s ease;
+}
+
+/* Handwritten Memo Sticky note */
+.sticky-note {
+  background: #fef9c3; /* yellow sticky paper */
+  border: 1px solid rgba(234, 179, 8, 0.12);
+  box-shadow: 2px 8px 18px -8px rgba(0, 0, 0, 0.1);
+  transform: rotate(-2deg);
+  border-bottom-right-radius: 40px 10px;
+  position: relative;
+}
+
+.sticky-note::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 2px;
+  width: 14px;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.05);
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.08);
+  transform: rotate(5deg);
+  border-bottom-right-radius: 4px;
+}
+
+/* Cozy Ring-Bound Diary / Scrapbook Styles */
+.diary-notebook {
+  position: relative;
+  background-color: #ECE5DC; /* Warm wooden table/cardboard tone */
+  border: 2px solid #3B2F2F;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0px #3B2F2F;
+}
+
+.diary-page {
+  background-color: #FFFDF9;
+  border: 1px solid #E8D8C8;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 12px rgba(232, 216, 200, 0.2);
+}
+
+.diary-grid-paper {
+  background-image: radial-gradient(#EADCC9 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+.diary-ring-loop {
+  width: 32px;
+  height: 12px;
+  background: linear-gradient(to right, #e5e7eb, #d1d5db, #9ca3af, #d1d5db, #e5e7eb);
+  border: 1.5px solid #3B2F2F;
+  border-radius: 6px;
+  box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.15);
+}
+
+/* Premium Admin Dashboard Theme Variables & Custom Styles */
+@theme {
+  --color-admin-bg: #FFF8F3;
+  --color-admin-surface: #FFFCFA;
+  --color-admin-primary: #F97316;
+  --color-admin-secondary: #FB7185;
+  --color-admin-accent: #FACC15;
+  --color-admin-text: #2F2A28;
+}
+
+/* Breathing Mascot animation with GPU acceleration */
+@keyframes mascot-breath {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -4px, 0) rotate(1.5deg); }
+}
+.mascot-breathing {
+  animation: mascot-breath 4s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Floating soft scale hover with GPU acceleration */
+.admin-card-hover {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+  will-change: transform;
+}
+.admin-card-hover:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.05), 0 8px 10px -6px rgba(249, 115, 22, 0.05);
+}
+
+/* Heatmap blocks styling */
+.heatmap-cell {
+  transition: transform 0.15s ease;
+  will-change: transform;
+}
+.heatmap-cell:hover {
+  transform: scale3d(1.15, 1.15, 1);
+  z-index: 10;
+}
+
+
+
+
